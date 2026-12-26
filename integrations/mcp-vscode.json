@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "cinecap": {
+      "type": "stdio",
+      "command": "cinecap",
+      "args": ["mcp"]
+    }
+  }
+}

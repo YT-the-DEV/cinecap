@@ -1,0 +1,23 @@
+{
+  "recording": {
+    "target": "Roblox Studio",
+    "preset": "low",
+    "fps": 30,
+    "audio": "none"
+  },
+  "shot": {
+    "action": "orbit",
+    "params": {
+      "radius": 28,
+      "height": 10,
+      "start_angle_deg": 0,
+      "end_angle_deg": 180,
+      "duration": 6.0,
+      "fov": 52,
+      "easing": "easeInOut"
+    }
+  },
+  "pre_roll_secs": 0.4,
+  "post_roll_secs": 0.6,
+  "max_wait_secs": 12.0
+}

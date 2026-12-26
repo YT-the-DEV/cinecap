@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: Package Windows release
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path pkg/plugins/roblox-studio | Out-Null
+          Copy-Item target/release/cinecap.exe pkg/
+          Copy-Item README.md, LICENSE pkg/
+          Copy-Item -Recurse plugins/roblox-studio/* pkg/plugins/roblox-studio/
+          Copy-Item -Recurse integrations pkg/integrations
+          Compress-Archive -Path pkg/* -DestinationPath cinecap-windows-x86_64.zip
+          (Get-FileHash cinecap-windows-x86_64.zip -Algorithm SHA256).Hash | Out-File cinecap-windows-x86_64.zip.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            cinecap-windows-x86_64.zip
+            cinecap-windows-x86_64.zip.sha256
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: Package Linux release
+        run: |
+          mkdir -p pkg/plugins/roblox-studio
+          cp target/release/cinecap README.md LICENSE pkg/
+          cp -r plugins/roblox-studio/* pkg/plugins/roblox-studio/
+          cp -r integrations pkg/integrations
+          tar -czf cinecap-linux-x86_64.tar.gz -C pkg .
+          sha256sum cinecap-linux-x86_64.tar.gz > cinecap-linux-x86_64.tar.gz.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            cinecap-linux-x86_64.tar.gz
+            cinecap-linux-x86_64.tar.gz.sha256

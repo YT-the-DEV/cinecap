@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cinecap": {
+      "command": "cinecap",
+      "args": ["mcp"]
+    }
+  }
+}
