@@ -26,13 +26,22 @@ Most screen recorders and automation tools eat significant RAM and CPU before yo
 
 ### 1. Get `cinecap`
 
-- **Download prebuilt Windows `.exe`:** Grab the latest `cinecap-windows-x86_64` artifact from [GitHub Actions](https://github.com/YT-the-DEV/cinecap/actions) (or Releases once tagged), and add the folder containing `cinecap.exe` to your `PATH`.
-- **Or build from source:**
+- **Download prebuilt Windows x86_64 build:** Open the [CI workflow runs](https://github.com/YT-the-DEV/cinecap/actions/workflows/ci.yml), choose the latest successful run from `main`, and download the `cinecap-windows-x86_64` artifact. Sign in to GitHub if prompted. Extract the entire ZIP so the bundled plugins and integration examples stay available. Artifacts expire; if no successful run has a downloadable artifact, build from source.
+- **Build from source:** Install stable Rust, then:
   ```bash
   git clone https://github.com/YT-the-DEV/cinecap.git
   cd cinecap
   cargo build --release
   ```
+  The resulting executable is `target/release/cinecap.exe` on Windows or `target/release/cinecap` on Unix. Add its directory to your `PATH`, or run it by its full path.
+
+On Windows, you can run the extracted binary directly in PowerShell without modifying `PATH`:
+
+```powershell
+.\cinecap.exe --version
+```
+
+The executable does not bundle FFmpeg. The next step is required for actual capture.
 
 ### 2. Install FFmpeg
 
@@ -54,6 +63,27 @@ cinecap targets
 cinecap audio
 cinecap encoders
 ```
+
+### 4. Run a five-second smoke test
+
+First open a harmless test window that contains no personal information, then run `cinecap targets`. Copy its exact target ID from the first column (for example, `window:101`; IDs differ between sessions). Replace `<target-id>` below with that ID:
+
+```bash
+cinecap shot --target "<target-id>" --width 640 --output test-frame.png
+cinecap record --target "<target-id>" --preset low --audio none --duration 5 --output test-clip.mp4
+```
+
+Open both outputs and confirm that the expected window was captured and the MP4 plays. Run this before connecting an AI agent or starting a longer recording.
+
+| Problem | Next check |
+| --- | --- |
+| `cinecap` not recognized | Use the full executable path (or `.\cinecap.exe` in the extracted Windows directory). |
+| FFmpeg not found | Run `ffmpeg -version`; put FFmpeg on PATH or next to the cinecap executable, then rerun `cinecap doctor`. |
+| Target not found or wrong window | Run `cinecap targets` again and copy the exact current ID rather than an ambiguous title substring. |
+| Hardware encoder fails | Retry the same short test with `--encoder x264` to isolate the hardware encoder. |
+| System audio missing on Windows | Run `cinecap audio` and check whether a loopback input is available. See the Windows audio note below. |
+
+For an issue report, include the cinecap version, OS, CPU/GPU model, FFmpeg version, and relevant **redacted** doctor output. Do not include API tokens, personal window titles, or recordings containing private information.
 
 ---
 
